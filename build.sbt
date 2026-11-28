@@ -97,7 +97,7 @@ libraryDependencies ++= Seq(
 
   // Database drivers / utils
   "org.xerial" % "sqlite-jdbc" % "3.54.1.0",
-  "org.postgresql" % "postgresql" % "42.7.14",
+  "org.postgresql" % "postgresql" % "42.7.15",
   "com.zaxxer" % "HikariCP" % "7.1.0",
 
   // Utilities
