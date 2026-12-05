@@ -5,7 +5,7 @@ import ch.seidel.kutu.actors.{CompetitionCoordinatorClientActor, GeraeteRiegeLis
 import ch.seidel.kutu.domain.{Kandidat, KutuService, encodeFileName}
 import ch.seidel.kutu.renderer.{AbuseListHTMLRenderer, KategorieTeilnehmerToHtmlRenderer, KategorieTeilnehmerToJSONRenderer}
 import ch.seidel.kutu.renderer.ServerPrintUtil.*
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.marshalling.ToResponseMarshallable
 import org.apache.pekko.http.scaladsl.model.{ContentTypes, HttpEntity, StatusCodes, Uri}

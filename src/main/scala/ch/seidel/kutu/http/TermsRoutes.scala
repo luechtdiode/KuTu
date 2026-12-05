@@ -5,7 +5,7 @@ import ch.seidel.kutu.KuTuApp.httpGetClientRequest
 import ch.seidel.kutu.KuTuServer.executionContext
 import ch.seidel.kutu.actors.FinishDurchgang
 import ch.seidel.kutu.domain.{Terms, TermsBlock, TermsInfo}
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.model.headers.CacheDirectives
 import org.apache.pekko.http.scaladsl.model.headers.`Cache-Control`
 import org.apache.pekko.http.scaladsl.model.{ContentTypes, HttpEntity, StatusCodes}

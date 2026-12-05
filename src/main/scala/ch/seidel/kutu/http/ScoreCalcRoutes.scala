@@ -4,7 +4,7 @@ import ch.seidel.kutu.actors.{CompetitionCoordinatorClientActor, RefreshWettkamp
 import ch.seidel.kutu.calc.{ScoreCalcTemplate, ScoreCalcVariable}
 import ch.seidel.kutu.calc.parser.{Expression, MathExpCompiler}
 import ch.seidel.kutu.domain.*
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.model.StatusCodes
 import org.apache.pekko.http.scaladsl.server.Route

@@ -918,14 +918,14 @@ object CompetitionCoordinatorClientActor extends JsonSupport with EnrichedJson {
   lazy val competitionsActive: Gauge = Gauge.builder()
     .name(PrometheusNaming.sanitizeMetricName(Config.metricsNamespaceName + "_competitions_active"))
     .help("Active competitions")
-    .register(MetricsController.registry.underlying)
+    .register(MetricsController.registry)
 
   lazy val competitionWebsocketConnectionsActive: Gauge = Gauge
     .builder()
     .name(PrometheusNaming.sanitizeMetricName(Config.metricsNamespaceName + "_competition_websockets_active"))
     .labelNames("comp", "dg")
     .help("Active websocket connections for per competition and durchgang")
-    .register(MetricsController.registry.underlying)
+    .register(MetricsController.registry)
 
   case class PublishAction(id: String, action: KutuAppAction)
 
@@ -947,12 +947,12 @@ object CompetitionCoordinatorClientActor extends JsonSupport with EnrichedJson {
 
   def reportErrorsFlow[T]: Flow[T, T, Any] =
     Flow[T]
-      .watchTermination()((_, f) => f.onComplete {
+      .watchTermination { (_, f) => f.onComplete {
         case Failure(cause) =>
           logger.error(s"WS-Server stream failed with $cause")
         case _ => // ignore regular completion
           logger.debug(s"WS-Server stream closed")
-      })
+      } }
 
 
   def tryMapText(text: String): KutuAppEvent = try {

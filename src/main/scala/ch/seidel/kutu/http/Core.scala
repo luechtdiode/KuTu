@@ -4,12 +4,16 @@ import ch.seidel.kutu.Config
 import ch.seidel.kutu.Config.*
 import ch.seidel.kutu.actors.{AthletIndexActor, CompetitionCoordinatorClientActor, ResyncIndex}
 import ch.seidel.kutu.domain.DBService
+import ch.seidel.kutu.metrics.HttpServerMetrics
 import org.apache.pekko.Done
+import org.apache.pekko.NotUsed
 import org.apache.pekko.actor.{ActorSystem, CoordinatedShutdown}
 import org.apache.pekko.http.scaladsl.Http
-import org.apache.pekko.http.scaladsl.Http.ServerBinding
+import org.apache.pekko.http.scaladsl.Http.{IncomingConnection, ServerBinding}
+import org.apache.pekko.http.scaladsl.model.HttpRequest
 import org.apache.pekko.http.scaladsl.server.Route
 import org.apache.pekko.stream.Materializer
+import org.apache.pekko.stream.scaladsl.{Flow, Keep, Sink}
 import org.slf4j.LoggerFactory
 
 import java.net.{DatagramSocket, InetAddress, NetworkInterface}
@@ -43,7 +47,8 @@ trait KuTuAppHTTPServer extends ApiService with JsonSupport {
 
   import Core.*
   private implicit val executionContext: ExecutionContext = system.dispatcher
-  import fr.davit.pekko.http.metrics.core.HttpMetrics.* // import extension methods
+
+  private val ServerParallelism = 16
 
   def startServer(): Future[ServerBinding] = {
     serverBinding match {
@@ -52,19 +57,26 @@ trait KuTuAppHTTPServer extends ApiService with JsonSupport {
         DBService.startDB()
         val route: Route = allroutes(id => vereinSecretHashLookup(id), id => extractRegistrationId(id))
 
-        val serverBuilder = Http()
-          .newMeteredServerAt(httpInterface, httpPort, MetricsController.registry)
-        val binding = if hasHttpsConfig then {
-          val b = serverBuilder
-            .enableHttps(https)
-            .bindFlow(route)
+        val handler = HttpServerMetrics.meteredRouteHandler(route)
+        val baseBuilder = Http().newServerAt(httpInterface, httpPort)
+        val serverBuilder = if hasHttpsConfig then baseBuilder.enableHttps(https) else baseBuilder
+        val binding: Future[ServerBinding] = serverBuilder
+          .connectionSource()
+          .toMat(Sink.foreach[IncomingConnection] { connection =>
+            HttpServerMetrics.onConnection()
+            val handlerFlow = Flow[HttpRequest]
+              .mapAsync(ServerParallelism)(handler)
+              .watchTermination { (_, done) =>
+                done.onComplete(_ => HttpServerMetrics.onDisconnection())
+                NotUsed
+              }
+            connection.handleWith(handlerFlow)
+          })(Keep.left)
+          .run()
+        if hasHttpsConfig then {
           logger.info(s"Server online at https://$httpInterface:$httpPort/")
-          b
         } else {
-          val b = serverBuilder
-            .bindFlow(route)
           logger.info(s"Server online at http://$httpInterface:$httpPort/")
-          b
         }
         serverBinding = Some(binding)
         binding.foreach { b =>

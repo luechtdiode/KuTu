@@ -1,7 +1,7 @@
 package ch.seidel.kutu.http
 
 import ch.seidel.kutu.domain.toDurationFormat
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.pathPrefixLabeled
+import ch.seidel.kutu.metrics.MetricsDirectives.pathPrefixLabeled
 import org.apache.pekko.http.scaladsl.model.StatusCodes.*
 import org.apache.pekko.http.scaladsl.model.{HttpResponse, StatusCode, StatusCodes, Uri}
 import org.apache.pekko.http.scaladsl.server.{ExceptionHandler, Route, RouteConcatenation}

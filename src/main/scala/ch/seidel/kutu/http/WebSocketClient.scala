@@ -133,7 +133,7 @@ object WebSocketClient extends SprayJsonSupport with JsonSupport with AuthSuppor
   
   def reportErrorsFlow[T](handleError: Throwable=>Unit): Flow[T, T, Any] =
     Flow[T]
-      .watchTermination()((_, f) => f.onComplete {
+      .watchTermination { (_, f) => f.onComplete {
         case Failure(cause) => cause match {
           case SubscriptionWithCancelException.StageWasCompleted =>
             logger.info(s"WS-Client stream closed")
@@ -143,7 +143,7 @@ object WebSocketClient extends SprayJsonSupport with JsonSupport with AuthSuppor
         }
         case _ => // ignore regular completion
           logger.info(s"WS-Client stream closed")
-      })
+      } }
 
   def tryMapText(text: String): KutuAppEvent = try {
     text.asType[KutuAppEvent]

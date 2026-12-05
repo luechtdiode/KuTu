@@ -6,7 +6,7 @@ import ch.seidel.kutu.data.*
 import ch.seidel.kutu.domain.*
 import ch.seidel.kutu.renderer.ServerPrintUtil.*
 import ch.seidel.kutu.renderer.{ServerPrintUtil, ScoreToHtmlRenderer, ScoreToJsonRenderer}
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.marshalling.ToResponseMarshallable
 import org.apache.pekko.http.scaladsl.model.{ContentTypes, HttpEntity, StatusCodes, Uri}

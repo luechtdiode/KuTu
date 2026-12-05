@@ -1,34 +1,39 @@
 package ch.seidel.kutu.http
 
-import ch.seidel.kutu.Config
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.metrics
-import fr.davit.pekko.http.metrics.prometheus.marshalling.PrometheusMarshallers.*
-import fr.davit.pekko.http.metrics.prometheus.{PrometheusRegistry, PrometheusSettings}
-import io.prometheus.metrics.model.registry as prometheus
-import io.prometheus.metrics.model.snapshots.PrometheusNaming
+import io.prometheus.metrics.expositionformats.PrometheusTextFormatWriter
+import io.prometheus.metrics.model.registry.PrometheusRegistry
+import org.apache.pekko.http.scaladsl.model.{ContentType, HttpCharsets, HttpEntity, MediaType, MediaTypes}
 import org.apache.pekko.http.scaladsl.server.Directives.{path, *}
 import org.apache.pekko.http.scaladsl.server.Route
+import org.apache.pekko.util.ByteString
+
+import java.io.ByteArrayOutputStream
 
 trait MetricsController {
 
   import MetricsController.*
 
-  val metricsroute: Route = (get & path("metrics")) (metrics(registry))
+  val metricsroute: Route = (get & path("metrics")) {
+    complete(HttpEntity.Strict(TextContentType, ByteString(scrape())))
+  }
 }
 
 object MetricsController {
-  private val settings: PrometheusSettings = PrometheusSettings
-    .default
-    .withNamespace(PrometheusNaming.sanitizeMetricName(Config.metricsNamespaceName))
-    .withIncludePathDimension(true)
-    .withIncludeMethodDimension(true)
-    .withIncludeStatusDimension(true)
-    //.withDurationConfig(Buckets(1, 2, 3, 5, 8, 13, 21, 34))
-    .withDurationConfig(PrometheusSettings.DurationBuckets)
-    //.withReceivedBytesConfig(Quantiles(0.5, 0.75, 0.9, 0.95, 0.99))
-    .withReceivedBytesConfig(PrometheusSettings.DefaultQuantiles)
-    .withSentBytesConfig(PrometheusSettings.DefaultQuantiles)
-    .withDefineError(_.status.isFailure)
 
-  val registry: PrometheusRegistry = PrometheusRegistry(prometheus.PrometheusRegistry.defaultRegistry, settings)
+  val registry: PrometheusRegistry = PrometheusRegistry.defaultRegistry
+
+  private val writer = PrometheusTextFormatWriter
+    .builder()
+    .setIncludeCreatedTimestamps(false)
+    .build()
+
+  private val TextContentType: ContentType = MediaTypes.`text/plain`
+    .withParams(Map("version" -> "0.0.4"))
+    .withCharset(HttpCharsets.`UTF-8`)
+
+  private def scrape(): Array[Byte] = {
+    val output = new ByteArrayOutputStream()
+    writer.write(output, registry.scrape())
+    output.toByteArray
+  }
 }

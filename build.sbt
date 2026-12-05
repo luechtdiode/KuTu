@@ -8,6 +8,10 @@ ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / organization := "ch.seidel"
 ThisBuild / version := "2.4.2"
 
+// pekko-kryo-serialization 1.5.x declares a Pekko 1.x dependency but is documented
+// as compatible with Pekko 2.x; allow the major-version eviction.
+ThisBuild / libraryDependencySchemes += "org.apache.pekko" %% "pekko-actor" % VersionScheme.Always
+
 // logLevel := Level.Error
 
 name := "KuTu"
@@ -16,8 +20,9 @@ name := "KuTu"
 val scalafxV     = "27.0.0-R39"
 val javafxV      = "27-ea+21" // current issues with macos - see https://youtrack.jetbrains.com/articles/SUPPORT-A-860/How-to-fix-JavaFX-running-crash-issue-NSInternalInconsistencyException-on-macOS?_gl=1*173yxy7*_ga*NTcyODg1ODk1LjE3NjczMDM1MTc.*_ga_9J976DJZ68*czE3NjczMDM1MTYkbzEkZzAkdDE3NjczMDM1MTgkajYwJGwwJGgw*_gcl_au*MjI4ODI3MTEwLjE3NjczMDM1MTk.*FPAU*MjI4ODI3MTEwLjE3NjczMDM1MTk.&_cl=MTsxOzE7V0dydFNwb0tnM2w0eHZuUUdzMUxiVjFYS1JaV3NIQjNMQmxKcHViMUtaUDNRYjlkcFFjUjBaa0NVczdwOWZtbjs=
                               // 25.0.1 runs stable on macOS but has other issues with Treetable JavaFX controls
-val pekkoHttpV   = "1.4.2"
-val pekkoV       = "1.7.1"
+val pekkoHttpV   = "2.0.1"
+val pekkoV       = "2.0.0"
+val prometheusV  = "1.3.8"
 val slickV       = "3.6.1"
 val scalatestV   = "3.3.0-SNAP4"
 val gatlingV     = "3.16.0"
@@ -128,8 +133,10 @@ libraryDependencies ++= Seq(
   // Pekko SLF4J logging
   "org.apache.pekko" %% "pekko-slf4j" % pekkoV,
 
-  // Prometheus metrics (via fr.davit plugin)
-  ("fr.davit" %% "pekko-http-metrics-prometheus" % "2.1.0").exclude("org.scala-lang.modules", "scala-parser-combinators_2.13"),
+  // Prometheus metrics (native Java client)
+  "io.prometheus" % "prometheus-metrics-core" % prometheusV,
+  "io.prometheus" % "prometheus-metrics-model" % prometheusV,
+  "io.prometheus" % "prometheus-metrics-exposition-textformats" % prometheusV,
 
   // Test libraries
   "org.scalatest" %% "scalatest" % scalatestV % Test,

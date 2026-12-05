@@ -15,13 +15,13 @@ object AbuseHandler {
     .builder()
     .name(PrometheusNaming.sanitizeMetricName(Config.metricsNamespaceName + "_abused_clients"))
     .help("Abused client counter")
-    .register(MetricsController.registry.underlying)
+    .register(MetricsController.registry)
 
   private val abusedWatchListGauge: Gauge = Gauge
     .builder()
     .name(PrometheusNaming.sanitizeMetricName(Config.metricsNamespaceName + "_abused_watchlist_clients"))
     .help("Abused watchlist client counter")
-    .register(MetricsController.registry.underlying)
+    .register(MetricsController.registry)
 
   case class AbusedClient(ip: String, cid: String, path: String, abused: Boolean) {
     val mapKey: String = s"$ip@$cid//$path"

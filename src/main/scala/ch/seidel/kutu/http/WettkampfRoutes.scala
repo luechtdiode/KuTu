@@ -8,7 +8,7 @@ import ch.seidel.kutu.data.{*, given}
 import ch.seidel.kutu.domain.*
 import ch.seidel.kutu.renderer.ServerPrintUtil
 import ch.seidel.kutu.squad.DurchgangBuilder
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.Http
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.model.*

@@ -8,7 +8,7 @@ import ch.seidel.kutu.domain.*
 import ch.seidel.kutu.renderer.{FilenameDefault, KategorieTeilnehmerToHtmlRenderer, NotenblattToHtmlRenderer, ServerPrintUtil}
 import ch.seidel.kutu.squad.RiegenBuilder.{generateRiegen2Name, generateRiegenName}
 import ch.seidel.kutu.view.PrintUtil
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.model.*
 import org.apache.pekko.http.scaladsl.model.headers.{ContentDispositionTypes, `Content-Disposition`}

@@ -1,6 +1,6 @@
 package ch.seidel.kutu.http
 
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.model.{HttpHeader, MediaType, MediaTypes}
 import org.apache.pekko.http.scaladsl.model.headers.CacheDirectives.*
 import org.apache.pekko.http.scaladsl.model.headers.{CacheDirectives, `Cache-Control`}

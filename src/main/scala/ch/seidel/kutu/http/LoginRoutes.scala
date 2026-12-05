@@ -2,7 +2,7 @@ package ch.seidel.kutu.http
 
 import ch.seidel.kutu.domain.*
 import ch.seidel.kutu.http.AuthSupport.OPTION_LOGINRESET
-import fr.davit.pekko.http.metrics.core.scaladsl.server.HttpMetricsDirectives.*
+import ch.seidel.kutu.metrics.MetricsDirectives.*
 import org.apache.pekko.http.scaladsl.marshallers.sprayjson.SprayJsonSupport
 import org.apache.pekko.http.scaladsl.model.StatusCodes
 import org.apache.pekko.http.scaladsl.server.Route
