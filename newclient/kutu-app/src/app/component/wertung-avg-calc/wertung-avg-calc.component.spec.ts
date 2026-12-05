@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { NgModule, provideZonelessChangeDetection } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
+import { ComponentsModule } from '../component.module';
 import { WertungAvgCalcComponent } from './wertung-avg-calc.component';
 
 @Component({
@@ -56,6 +57,12 @@ class StandaloneHostComponent {
   eNote: number = undefined;
 }
 
+@NgModule({
+  declarations: [TestHostComponent, CollisionHostComponent, StandaloneHostComponent],
+  imports: [ComponentsModule, FormsModule]
+})
+class TestHostsModule {}
+
 describe('WertungAvgCalcComponent', () => {
   let component: WertungAvgCalcComponent;
   let fixture: ComponentFixture<WertungAvgCalcComponent>;
@@ -63,8 +70,7 @@ describe('WertungAvgCalcComponent', () => {
   describe('isolated', () => {
     beforeEach(async () => {
       TestBed.configureTestingModule({
-        declarations: [ WertungAvgCalcComponent ],
-        imports: [IonicModule.forRoot(), FormsModule],
+        imports: [ComponentsModule, IonicModule.forRoot(), FormsModule],
         providers: [provideZonelessChangeDetection()]
       }).compileComponents();
 
@@ -85,8 +91,7 @@ describe('WertungAvgCalcComponent', () => {
 
     beforeEach(async () => {
       TestBed.configureTestingModule({
-        declarations: [WertungAvgCalcComponent, TestHostComponent],
-        imports: [IonicModule.forRoot(), FormsModule],
+        imports: [TestHostsModule, IonicModule.forRoot(), FormsModule],
         providers: [provideZonelessChangeDetection()]
       }).compileComponents();
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -130,8 +135,7 @@ describe('WertungAvgCalcComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        declarations: [WertungAvgCalcComponent, CollisionHostComponent],
-        imports: [IonicModule.forRoot(), FormsModule],
+        imports: [TestHostsModule, IonicModule.forRoot(), FormsModule],
         providers: [provideZonelessChangeDetection()]
       }).compileComponents();
       hostFixture = TestBed.createComponent(CollisionHostComponent);
@@ -158,8 +162,7 @@ describe('WertungAvgCalcComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        declarations: [WertungAvgCalcComponent, StandaloneHostComponent],
-        imports: [IonicModule.forRoot(), FormsModule],
+        imports: [TestHostsModule, IonicModule.forRoot(), FormsModule],
         providers: [provideZonelessChangeDetection()]
       }).compileComponents();
       hostFixture = TestBed.createComponent(StandaloneHostComponent);
