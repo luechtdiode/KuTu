@@ -1,0 +1,1 @@
+import{C,Xi as C$1}from"./main-VNRVQTHO.js";var o=class extends C{show(i){return C$1(this,null,function*(){})}hide(i){return C$1(this,null,function*(){})}};export{o as SplashScreenWeb};
