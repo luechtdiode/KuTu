@@ -6,6 +6,7 @@ import { IonicModule, ModalController, ToastController } from '@ionic/angular';
 import { of, throwError } from 'rxjs';
 
 import { CompetitionApprovalPage } from './competition-approval.page';
+import { CompetitionApprovalPageModule } from './competition-approval.module';
 import { AdminBackendService } from '../services/admin-backend.service';
 
 const UUID = 'b3f0a5f2-6a4a-4f7c-9c1e-2f9b0a1c2d3e';
@@ -39,8 +40,7 @@ describe('CompetitionApprovalPage', () => {
   const build = (params: any, query: any) => {
     backend = new AdminBackendStub();
     TestBed.configureTestingModule({
-      declarations: [CompetitionApprovalPage],
-      imports: [IonicModule.forRoot(), FormsModule],
+      imports: [CompetitionApprovalPageModule, IonicModule.forRoot(), FormsModule],
       providers: [
         provideZonelessChangeDetection(),
         { provide: AdminBackendService, useValue: backend },
@@ -68,23 +68,23 @@ describe('CompetitionApprovalPage', () => {
     build({}, {});
     expect(component.uuid()).toBeNull();
     expect(component.mail()).toBeNull();
-    expect(component.isValid()).toBeFalse();
+    expect(component.isValid()).toBe(false);
   });
 
   it('is invalid while fields or the terms are missing', () => {
     build({ uuid: UUID }, { mail: MAIL });
-    expect(component.isValid()).toBeFalse();
+    expect(component.isValid()).toBe(false);
 
     component.creatorName.set('  ');
     component.creatorAddress.set('Strasse 1');
     component.creatorPhone.set('044 000');
-    expect(component.isValid()).toBeFalse();
+    expect(component.isValid()).toBe(false);
 
     component.creatorName.set('Hans Muster');
-    expect(component.isValid()).toBeFalse();
+    expect(component.isValid()).toBe(false);
 
     component.termsAccepted.set(true);
-    expect(component.isValid()).toBeTrue();
+    expect(component.isValid()).toBe(true);
   });
 
   it('trims the values and sends the terms version of the backend', () => {
@@ -117,10 +117,10 @@ describe('CompetitionApprovalPage', () => {
     expect(backend.callCount).toBe(1);
     expect(backend.requests[0].uuid).toBe(UUID);
     expect(backend.requests[0].request.mail).toBe(MAIL);
-    expect(component.submitted()).toBeTrue();
-    expect(component.resultSuccess()).toBeTrue();
+    expect(component.submitted()).toBe(true);
+    expect(component.resultSuccess()).toBe(true);
     expect(component.resultMessage()).toContain('erfolgreich verifiziert');
-    expect(component.submitting()).toBeFalse();
+    expect(component.submitting()).toBe(false);
   });
 
   it('does not send an invalid form', async () => {
@@ -153,9 +153,9 @@ describe('CompetitionApprovalPage', () => {
 
     await component.submit();
 
-    expect(component.resultSuccess()).toBeFalse();
+    expect(component.resultSuccess()).toBe(false);
     expect(component.resultMessage()).toContain('nicht erfolgreich verifiziert');
-    expect(component.submitting()).toBeFalse();
+    expect(component.submitting()).toBe(false);
   });
 
   it('reports a failed request', async () => {
@@ -168,8 +168,8 @@ describe('CompetitionApprovalPage', () => {
 
     await component.submit();
 
-    expect(component.resultSuccess()).toBeFalse();
+    expect(component.resultSuccess()).toBe(false);
     expect(component.resultMessage()).toContain('fehlgeschlagen');
-    expect(component.submitting()).toBeFalse();
+    expect(component.submitting()).toBe(false);
   });
 });

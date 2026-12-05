@@ -58,6 +58,7 @@ import java.util.concurrent.{Executors, ScheduledExecutorService}
 import java.util.{Base64, Date, UUID}
 import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, Future, Promise}
+import scala.util.control.NonFatal
 import scala.util.{Failure, Success}
 
 object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport with WettkampfClient with KuTuAppHTTPServer {
@@ -124,7 +125,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
     try {
       handler(event)
     } catch {
-      case e: Throwable =>
+      case NonFatal(e) =>
         logger.error("Unerwarteter Fehler", e)
         throw e
     }
@@ -141,7 +142,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
         try {
           task
         } catch {
-          case e: Throwable =>
+          case NonFatal(e) =>
             logger.error("Unerwarteter Fehler", e)
             Platform.runLater(() => PageDisplayer.showErrorDialog("Unerwarteter Fehler")(e))
             throw e
@@ -180,7 +181,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
                 p.success(ret)
               }
               catch {
-                case e: Throwable =>
+                case NonFatal(e) =>
                   logger.error("Fehler beim Abschliessen von " + title, e)
                   p.failure(e)
               }
@@ -205,7 +206,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
         timerTask.run()
       }
       catch {
-        case e: Throwable =>
+        case NonFatal(e) =>
           logger.error("Fehler bei " + title, e)
           Platform.runLater {
             try {
@@ -657,7 +658,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
       connection.connect()
       true
     } catch {
-      case _: Throwable => false
+      case NonFatal(_) => false
     }
   }
 

@@ -99,30 +99,16 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": ["src/polyfills.ts"],
+            "buildTarget": "app:build",
             "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "styles": [],
-            "scripts": [],
-            "assets": [
-              {
-                "glob": "favicon.ico",
-                "input": "src/",
-                "output": "/"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "/assets"
-              }
-            ]
+            "runner": "vitest",
+            "runnerConfig": "vitest-base.config.mts",
+            "setupFiles": ["src/test-setup.ts"]
           },
           "configurations": {
             "ci": {
-              "progress": false,
               "watch": false
             }
           }

@@ -334,14 +334,14 @@
 		<maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>
 		<jdk-home>${JAVA_HOME}</jdk-home>
 		<scala.majorversion>3</scala.majorversion>
-		<scala.version>3.10.0</scala.version>
+		<scala.version>3.10.1</scala.version>
 		<javafx.version>27-ea+21</javafx.version>
 		<pekkoHttp.version>1.4.2</pekkoHttp.version>
 		<pekko.version>2.0.0</pekko.version>
 		<scalafx.version>26.0.0-R38</scalafx.version>
 		<scalatest.version>3.3.0-SNAP4</scalatest.version>
 		<scala-maven-plugin.version>4.10.0</scala-maven-plugin.version>
-		<gatling.version>3.16.0</gatling.version>
+		<gatling.version>3.16.1</gatling.version>
 		<gatling-plugin.version>4.21.12</gatling-plugin.version>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
@@ -558,7 +558,7 @@
 		<dependency>
 			<groupId>ch.qos.logback</groupId>
 			<artifactId>logback-classic</artifactId>
-			<version>1.6.6</version>
+			<version>1.6.7</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.pekko</groupId>
@@ -675,7 +675,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>build-helper-maven-plugin</artifactId>
-				<version>3.6.2</version>
+				<version>3.8.0</version>
 				<executions>
 					<execution>
 						<id>add-source</id>

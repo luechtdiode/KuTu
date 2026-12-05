@@ -418,7 +418,7 @@ object TeamRegelFieldEditorDialog {
         else if normalizeForCompare(serialized) == normalizeForCompare(candidate) then Right(serialized)
         else Left(s"Ungültige Teamregel. Normalisiert wäre: $serialized")
       } catch {
-        case e: Throwable => Left(s"Ungültige Teamregel: ${e.getMessage}")
+        case scala.util.control.NonFatal(e) => Left(s"Ungültige Teamregel: ${e.getMessage}")
       }
     }
   }

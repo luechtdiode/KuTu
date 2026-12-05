@@ -156,7 +156,7 @@ trait WettkampfClient extends AuthSupport with KutuService with FailureSupport {
           log.warn(s"login with existing secret impossible ($f), remote competition not existing! try post ...")
           postWettkampf(Promise[String]())
 
-        case e: Throwable =>
+        case scala.util.control.NonFatal(e) =>
           log.warn(s"login with existing secret impossible ($f), remote competition not existing! abort!")
           throw e
       }
@@ -1141,7 +1141,7 @@ trait WettkampfRoutes extends WettkampfClient with SprayJsonSupport
                               case ex: ValidationException =>
                                 log.warning(s"wettkampf $wkuuid cannot be uploaded: " + e.toString)
                                 complete(StatusCodes.Conflict, e.toString)
-                              case ex: Throwable =>
+                              case _ =>
                                 log.error(e, s"wettkampf $wkuuid cannot be uploaded: " + e.toString)
                                 complete(StatusCodes.BadRequest,
                                   s"""Der Wettkampf ${metadata.fileName}
@@ -1197,7 +1197,7 @@ trait WettkampfRoutes extends WettkampfClient with SprayJsonSupport
                               case ex: ValidationException =>
                                 log.warning(s"wettkampf $wkuuid cannot be uploaded: " + e.toString)
                                 complete(StatusCodes.Conflict, e.toString)
-                              case ex: Throwable =>
+                              case _ =>
                                 log.error(e, s"wettkampf $wkuuid cannot be uploaded: " + e.toString)
                                 complete(StatusCodes.BadRequest,
                                   s"""Der Wettkampf ${metadata.fileName}

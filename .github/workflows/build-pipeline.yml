@@ -54,7 +54,7 @@ jobs:
         run: |
           cd newclient/kutu-app
           npm i
-          npx ng test --watch=false --browsers=ChromeHeadless
+          npx ng test --watch=false
       - name: Build Mobile-App
         run: |
           cd newclient/kutu-app

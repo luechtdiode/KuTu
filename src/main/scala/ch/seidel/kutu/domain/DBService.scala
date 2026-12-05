@@ -43,7 +43,7 @@ object DBService {
       logger.info("dbhomedir at: " + f)
       userHomePath + "/db"
     } catch {
-      case _: Throwable =>
+      case scala.util.control.NonFatal(_) =>
         val f = new File(".db")
         logger.warn("try to create for installing the db: " + f.getAbsolutePath)
         f.mkdirs()
@@ -245,7 +245,7 @@ object DBService {
          """.as[Int].withPinnedSession
       }, Duration.Inf).headOption.getOrElse(0)
     } catch {
-      case _: Throwable => false
+      case scala.util.control.NonFatal(_) => false
     }
     if ret then {
       logger.info(s"the script $script is already installed")

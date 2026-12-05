@@ -1108,7 +1108,7 @@ trait WettkampfService extends DBService
 
     Await.result(database.run {
       DBIO.sequence(for w <- riegenset.toVector yield {
-        sql"""    select distinct durchgang from riege
+        sql"""    select distinct coalesce(durchgang, '') as durchgang from riege
                   where wettkampf_id = (select id
                     from wettkampf
                     where uuid=${event.wettkampfUUID})
