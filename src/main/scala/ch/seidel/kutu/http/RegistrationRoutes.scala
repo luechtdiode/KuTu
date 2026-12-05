@@ -27,6 +27,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import scala.concurrent.duration.{DAYS, Duration, DurationInt, FiniteDuration}
 import scala.concurrent.{Await, Future}
+import scala.util.control.NonFatal
 import scala.util.{Failure, Success}
 
 trait RegistrationRoutes extends SprayJsonSupport with JsonSupport with JwtSupport with AuthSupport with RouterLogging
@@ -105,7 +106,7 @@ trait RegistrationRoutes extends SprayJsonSupport with JsonSupport with JwtSuppo
         try {
           Unmarshal(entity).to[List[(Registration, List[JudgeRegistration])]]
         } catch {
-          case e: Throwable =>
+          case NonFatal(e) =>
             log.error(e, "Unable to unmarshal judge registrations from remote admin")
             Future(List.empty)
         }
