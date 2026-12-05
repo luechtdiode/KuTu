@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 
-# https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.1%2B8
-# https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.1%2B8/OpenJDK25U-jdk_x64_windows_hotspot_25.0.1_8.zip
+# https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
+# https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip
 export jremajor=25
-export jreminor=0.1
-export jreupdate=8
+export jreminor=0.5.1
+export jreupdate=2
 export jreversion="jdk-${jremajor}.${jreminor}+${jreupdate}"
 export jrefversion="${jremajor}.${jreminor}_${jreupdate}"
 export macispec="jdk_x64_mac_hotspot"
 export macaspec="jdk_aarch64_mac_hotspot"
 export linspec="jdk_x64_linux_hotspot"
 export msspec="jdk_x64_windows_hotspot"
+
+# accept the common spellings of macOS and fall back to uname when OS is unset
+case "${OS:-$(uname -s)}" in
+  MacOS|macOS|Darwin) export OS=macOS ;;
+  *) export OS="${OS:-$(uname -s)}" ;;
+esac
 
 echo "$OS"
 echo "JAVA_HOME before install jdk${jremajor} ${JAVA_HOME}"
