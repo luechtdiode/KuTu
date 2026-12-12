@@ -117,7 +117,7 @@ libraryDependencies ++= Seq(
   "org.simplejavamail" % "simple-java-mail" % "9.3.10",
   "net.glxn" % "qrgen" % "1.4",
   "com.github.markusbernhardt" % "proxy-vole" % "1.0.5",
-  "org.javadelight" % "delight-nashorn-sandbox" % "0.5.6",
+  "org.javadelight" % "delight-nashorn-sandbox" % "0.5.7",
   "org.fusesource.leveldbjni" % "leveldbjni-all" % "1.8",
   "org.iq80.leveldb" % "leveldb" % "0.12",
 
