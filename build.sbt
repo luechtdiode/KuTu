@@ -96,7 +96,7 @@ libraryDependencies ++= Seq(
   "com.fasterxml.jackson.core" % "jackson-databind" % "2.23.0",
 
   // Database drivers / utils
-  "org.xerial" % "sqlite-jdbc" % "3.54.1.0",
+  "org.xerial" % "sqlite-jdbc" % "3.55.0.0",
   "org.postgresql" % "postgresql" % "42.7.15",
   "com.zaxxer" % "HikariCP" % "7.1.0",
 
