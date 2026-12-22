@@ -114,7 +114,7 @@ libraryDependencies ++= Seq(
   // Additional Java libraries from pom.xml
   "org.controlsfx" % "controlsfx" % "11.2.7",
   "org.apache.poi" % "poi-ooxml" % "6.0.1",
-  "org.simplejavamail" % "simple-java-mail" % "9.3.11",
+  "org.simplejavamail" % "simple-java-mail" % "9.3.13",
   "net.glxn" % "qrgen" % "1.4",
   "com.github.markusbernhardt" % "proxy-vole" % "1.0.5",
   "org.javadelight" % "delight-nashorn-sandbox" % "0.5.7",
