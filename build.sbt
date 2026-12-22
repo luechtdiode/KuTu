@@ -92,7 +92,7 @@ libraryDependencies ++= Seq(
   "com.typesafe.slick" %% "slick-hikaricp" % slickV,
 
   // JSON / Jackson / Spray
-  "com.fasterxml.jackson.core" % "jackson-core" % "2.23.0",
+  "com.fasterxml.jackson.core" % "jackson-core" % "2.23.1",
   "com.fasterxml.jackson.core" % "jackson-databind" % "2.23.1",
 
   // Database drivers / utils
