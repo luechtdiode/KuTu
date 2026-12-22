@@ -631,13 +631,14 @@ trait RegistrationRoutes extends SprayJsonSupport with JsonSupport with JwtSuppo
                           if athletRegistration.athletId.isDefined && athletRegistration.athletId.get > 0L && x.isEmpty then {
                             complete(StatusCodes.BadRequest)
                           } else {
-                            val reg = selectRegistration(registrationId)
-                            if x.isEmpty || x.map(_.verein).flatMap(_.map(_.id)).equals(reg.vereinId) then {
+                            val creg: Registration = selectRegistration(registrationId)
+                            if x.isEmpty || x.map(_.verein).flatMap(_.map(_.id)).equals(creg.vereinId) then {
                               try {
                                 val isOverride = athletRegistration.athletId match {
                                   case Some(id) if id > 0 =>
-                                    Await.result(AthletIndexActor.publish(FindAthletLike(athletRegistration.toAthlet)), Duration.Inf) match {
-                                      case AthletLikeFound(_, found) => found.id != id
+                                    val athleteForMatching = athletRegistration.toAthlet.copy(verein = creg.vereinId)
+                                    Await.result(AthletIndexActor.publish(FindAthletLike(athleteForMatching)), Duration.Inf) match {
+                                      case AthletLikeFound(_, found) => found.id != id && found.verein.equals(creg.vereinId)
                                       case _ => false
                                     }
                                   case _ => false
@@ -645,10 +646,10 @@ trait RegistrationRoutes extends SprayJsonSupport with JsonSupport with JwtSuppo
                                 if isOverride then {
                                   throw new IllegalArgumentException("Person-Überschreibung in einer Anmeldung zu einer anderen Person ist nicht erlaubt!")
                                 }
-                                val reg = createAthletRegistration(athletRegistration)
+                                val areg = createAthletRegistration(athletRegistration)
                                 CompetitionRegistrationClientActor.publish(RegistrationChanged(wettkampf.uuid.get), clientId)
-                                log.info(s"$clientId: Athletanmeldung angelegt: ${reg.toPublicView.easyprint}")
-                                complete(reg.toJson(using athletregistrationFormat))
+                                log.info(s"$clientId: Athletanmeldung angelegt: ${areg.toPublicView.easyprint}")
+                                complete(areg.toJson(using athletregistrationFormat))
                               } catch {
                                 case e: IllegalArgumentException =>
                                   log.error(e.getMessage)
@@ -724,8 +725,10 @@ trait RegistrationRoutes extends SprayJsonSupport with JsonSupport with JwtSuppo
                             try {
                               val isOverride = athletRegistration.athletId match {
                                 case Some(id) if id > 0 =>
-                                  Await.result(AthletIndexActor.publish(FindAthletLike(athletRegistration.toAthlet)), Duration.Inf) match {
-                                    case AthletLikeFound(_, found) => found.id != id
+                                  val registration = selectRegistration(registrationId)
+                                  val athleteForMatching = athletRegistration.toAthlet.copy(verein = registration.vereinId)
+                                  Await.result(AthletIndexActor.publish(FindAthletLike(athleteForMatching)), Duration.Inf) match {
+                                    case AthletLikeFound(_, found) => found.id != id && found.verein.equals(registration.vereinId)
                                     case _ => false
                                   }
                                 case _ => false

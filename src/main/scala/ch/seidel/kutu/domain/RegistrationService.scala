@@ -406,6 +406,7 @@ trait RegistrationService extends DBService with RegistrationResultMapper with M
                       ar.reserve
                   from athletregistration ar
                   inner join vereinregistration vr on (ar.vereinregistration_id = vr.id)
+                  inner join vereinregistration target_vr on (target_vr.id = ${registration.vereinregistrationId})
                   inner join athlet a on (a.id = ar.athlet_id and a.verein = vr.verein_id)
                   left join verein v on (a.verein = v.id)
                   left join media m on (ar.media_id = m.id)
@@ -413,6 +414,7 @@ trait RegistrationService extends DBService with RegistrationResultMapper with M
                     and ar.name=${nomralizedAthlet.name}
                     and ar.vorname=${nomralizedAthlet.vorname}
                     and ar.vereinregistration_id <> ${registration.vereinregistrationId}
+                    and (target_vr.verein_id is null or vr.verein_id = target_vr.verein_id)
            """.as[AthletRegistration]
     }, Duration.Inf).toList
   }

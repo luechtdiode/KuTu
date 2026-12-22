@@ -23,6 +23,15 @@ class RegistrationSpec extends KuTuBaseSpec {
     registration.get
   }
 
+  private def createRegistrationWithClub(name: String, vereinId: Option[Long]): Registration = {
+    val reg = createRegistration(NewRegistration(
+      testwettkampf.id,
+      name, "Verband-1",
+      "TestResponsibleName", "TestResponsibleSurname",
+      "0796664420", s"$name@example.com", myverysecretpassword))
+    updateRegistration(reg.copy(vereinId = vereinId))
+  }
+
   def createTestAthletRegistration(reg: Registration, withMedia: Option[MediaAdmin] = Some(MediaAdmin("1", "life-is-life.mp3", "mp3", 0, "", "", 0)), team: Option[Int] = None, reserve: Int = 0) = {
     val teamText = team match {
       case Some(n) => s"-Team$n"
@@ -131,6 +140,65 @@ class RegistrationSpec extends KuTuBaseSpec {
 
       val updated = updateAthletRegistration(athlet2.copy(reserve = 3)).get
       updated.reserve should ===(3)
+    }
+
+    "treat same-name athletes in different clubs as different people when creating registrations" in {
+      val clubA = createVerein("RegistrationClubA", Some("RegistrationVerband"))
+      val clubB = createVerein("RegistrationClubB", Some("RegistrationVerband"))
+      val regA = createRegistrationWithClub("RegistrationTargetA", Some(clubA))
+      val regB = createRegistrationWithClub("RegistrationSourceB", Some(clubB))
+      val birthdate = Some(java.sql.Date.valueOf("2010-05-05"))
+      val athleteA = insertAthlete(Athlet(clubA).copy(name = "SameName", vorname = "SameFirstName", gebdat = birthdate))
+      val athleteB = insertAthlete(Athlet(clubB).copy(name = "SameName", vorname = "SameFirstName", gebdat = birthdate))
+
+      createAthletRegistration(AthletRegistration(
+        0, regB.id, Some(athleteB.id), "M", "SameName", "SameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+      val unlinkedRegistration = createAthletRegistration(AthletRegistration(
+        0, regA.id, None, "M", "SameName", "SameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+      val registration = createAthletRegistration(AthletRegistration(
+        0, regA.id, Some(athleteA.id), "M", "SameName", "SameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+
+      unlinkedRegistration.athletId shouldBe None
+      registration.athletId should ===(Some(athleteA.id))
+    }
+
+    "treat same-name athletes in different clubs as different people when updating registrations" in {
+      val clubA = createVerein("UpdateRegistrationClubA", Some("RegistrationVerband"))
+      val clubB = createVerein("UpdateRegistrationClubB", Some("RegistrationVerband"))
+      val regA = createRegistrationWithClub("UpdateRegistrationTargetA", Some(clubA))
+      val regB = createRegistrationWithClub("UpdateRegistrationSourceB", Some(clubB))
+      val birthdate = Some(java.sql.Date.valueOf("2010-05-05"))
+      val athleteA = insertAthlete(Athlet(clubA).copy(name = "UpdateSameName", vorname = "UpdateSameFirstName", gebdat = birthdate))
+      val athleteB = insertAthlete(Athlet(clubB).copy(name = "UpdateSameName", vorname = "UpdateSameFirstName", gebdat = birthdate))
+      val targetRegistration = createAthletRegistration(AthletRegistration(
+        0, regA.id, Some(athleteA.id), "M", "UpdateSameName", "UpdateSameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+      createAthletRegistration(AthletRegistration(
+        0, regB.id, Some(athleteB.id), "M", "UpdateSameName", "UpdateSameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+
+      updateAthletRegistration(targetRegistration.copy(reserve = 1)).get.reserve should ===(1)
+    }
+
+    "keep cross-club identity checks when the registration has no club" in {
+      val club = createVerein("UnassignedRegistrationSourceClub", Some("RegistrationVerband"))
+      val regWithClub = createRegistrationWithClub("UnassignedRegistrationSource", Some(club))
+      val regWithoutClub = createRegistrationWithClub("UnassignedRegistrationTarget", None)
+      val birthdate = Some(java.sql.Date.valueOf("2010-05-05"))
+      val athleteWithClub = insertAthlete(Athlet(club).copy(name = "UnassignedSameName", vorname = "UnassignedSameFirstName", gebdat = birthdate))
+      val athleteWithoutClub = insertAthlete(Athlet().copy(name = "UnassignedSameName", vorname = "UnassignedSameFirstName", gebdat = birthdate))
+      createAthletRegistration(AthletRegistration(
+        0, regWithClub.id, Some(athleteWithClub.id), "M", "UnassignedSameName", "UnassignedSameFirstName", "2010-05-05", 20, 0, None, None, None
+      ))
+
+      an[IllegalArgumentException] should be thrownBy {
+        createAthletRegistration(AthletRegistration(
+          0, regWithoutClub.id, Some(athleteWithoutClub.id), "M", "UnassignedSameName", "UnassignedSameFirstName", "2010-05-05", 20, 0, None, None, None
+        ))
+      }
     }
 
     "selectRegistrations" in {
