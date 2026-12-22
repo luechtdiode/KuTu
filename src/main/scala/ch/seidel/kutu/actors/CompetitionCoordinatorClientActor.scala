@@ -80,23 +80,41 @@ class CompetitionCoordinatorClientActor(wettkampfUUID: String) extends Persisten
   private var riegenEinteilungState: Option[RiegenEinteilungState] = None
   private var playbookState: Option[PlaybookState] = None
 
-  def rebuildWettkampfMap(): Unit = {
+  private def loadBaseData(): Unit = {
     openDurchgangJournal = Map.empty
     cache2.clear()
     geraeteRigeListe = RiegenBuilder.mapToGeraeteRiegen(
       getAllKandidatenWertungen(wkUUID)
         .toList)
-    wkDiszs = listWettkampfDisziplineViews(wettkampf)//.map(d => d.id -> d).toMap
+  }
+
+  // only needed for the admin states, loaded on demand
+  private var adminDataLoaded = false
+
+  private def ensureAdminData(): Unit = if !adminDataLoaded then {
+    wkDiszs = listWettkampfDisziplineViews(wettkampf)
     disziplinOrdinals = wkDiszs.foldLeft(List[Disziplin]()) { (acc, dv) =>
       if !acc.contains(dv.disziplin) then acc :+ dv.disziplin else acc
     }.zipWithIndex.map { case (d, idx) => d.id -> idx }.toMap
-
-
     durchgaenge = selectDurchgaenge(wkUUID).map(d => d.name -> d).toMap
-    //recomputePlaybookState()
-    //recomputeRiegenEinteilungState()
-    publishPlaybookState()
-    publishRiegenEinteilungState()
+    adminDataLoaded = true
+  }
+
+  // admin states are computed on demand, see ensureAdminStates()
+  def rebuildWettkampfMap(): Unit = {
+    loadBaseData()
+    adminDataLoaded = false
+    playbookState = None
+    riegenEinteilungState = None
+    if adminClients.nonEmpty then {
+      publishPlaybookState()
+      publishRiegenEinteilungState()
+    }
+  }
+
+  private def ensureAdminStates(): Unit = {
+    if playbookState.isEmpty then recomputePlaybookState()
+    if riegenEinteilungState.isEmpty then recomputeRiegenEinteilungState()
   }
 
   /**
@@ -109,6 +127,7 @@ class CompetitionCoordinatorClientActor(wettkampfUUID: String) extends Persisten
   }
 
   private def recomputePlaybookState(): Boolean = {
+    ensureAdminData()
     val wkDate = wettkampf.datum.toLocalDate
     val geraeteRiegenFiltered = geraeteRigeListe.filter(gr => gr.durchgang.nonEmpty)
     val grouped = geraeteRiegenFiltered.groupBy(gr => gr.durchgang.get)
@@ -192,13 +211,17 @@ class CompetitionCoordinatorClientActor(wettkampfUUID: String) extends Persisten
   }
 
   private def publishPlaybookState(): Unit = {
-    val changed = recomputePlaybookState()
-    if changed then playbookState.foreach { ps =>
-      notifyAdminClients(PlaybookStateUpdated(wettkampfUUID, ps))
+    if adminClients.isEmpty then playbookState = None
+    else {
+      val changed = recomputePlaybookState()
+      if changed then playbookState.foreach { ps =>
+        notifyAdminClients(PlaybookStateUpdated(wettkampfUUID, ps))
+      }
     }
   }
 
   private def recomputeRiegenEinteilungState(): Unit = {
+    ensureAdminData()
     val riegen = selectRiegen(wettkampf.id).map(r => r.r -> r).toMap
     val riegenZuWettkampf = listRiegenZuWettkampf(wettkampf.id)
     val counts = riegenZuWettkampf.groupMap(_._1)(_._2).view.mapValues(_.sum)
@@ -260,7 +283,7 @@ class CompetitionCoordinatorClientActor(wettkampfUUID: String) extends Persisten
 
   override def preStart(): Unit = {
     log.debug(s"Starting for $persistenceId, $wettkampf")
-    rebuildWettkampfMap()
+    loadBaseData()
   }
 
   override def postStop(): Unit = {
@@ -489,8 +512,11 @@ class CompetitionCoordinatorClientActor(wettkampfUUID: String) extends Persisten
             ref ! MediaPlayerIsReady(playerEvent.context)
         }
         lastMediaEvent.foreach(ref ! _)
-        if isAdmin then playbookState.foreach(ps => ref ! PlaybookStateUpdated(wettkampfUUID, ps))
-        if isAdmin then riegenEinteilungState.foreach(s => ref ! RiegenEinteilungStateUpdated(wettkampfUUID, s))
+        if isAdmin then {
+          ensureAdminStates()
+          playbookState.foreach(ps => ref ! PlaybookStateUpdated(wettkampfUUID, ps))
+          riegenEinteilungState.foreach(s => ref ! RiegenEinteilungStateUpdated(wettkampfUUID, s))
+        }
 
 
 

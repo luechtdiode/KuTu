@@ -1,5 +1,6 @@
 import { Component, OnDestroy, inject, signal, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AlertController, ToastController, NavController, ModalController } from '@ionic/angular';
 import { SecretService } from '../services/secret.service';
 import { AdminBackendService } from '../services/admin-backend.service';
@@ -37,7 +38,7 @@ export class CompetitionAdminOverviewPage implements OnDestroy {
     if (logo) URL.revokeObjectURL(logo);
   }
 
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.uuid = this.route.snapshot.paramMap.get('uuid') || '';
     const stored = this.secretService.getSecret(this.uuid);
     if (!stored) {
@@ -48,13 +49,27 @@ export class CompetitionAdminOverviewPage implements OnDestroy {
     this.datum.set(stored.datum);
     this.secret = stored.secret;
     this.loading.set(true);
-    firstValueFrom(this.backend.isTokenExpired(this.secret)).then(() => {
+    try {
+      await firstValueFrom(this.backend.isTokenExpired(this.secret));
       this.loadDetails();
-    }).catch(() => {
+    } catch (error) {
       this.loading.set(false);
-      this.secretService.removeSecret(this.uuid);
-      this.showExpiredMessage();
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.secretService.removeSecret(this.uuid);
+        await this.showExpiredMessage();
+      } else {
+        await this.showTokenCheckError();
+      }
+    }
+  }
+
+  private async showTokenCheckError() {
+    const toast = await this.toastCtrl.create({
+      message: 'Die Berechtigung konnte nicht überprüft werden. Bitte versuche es später erneut.',
+      duration: 3000,
+      color: 'danger'
     });
+    await toast.present();
   }
 
   private async showExpiredMessage() {
