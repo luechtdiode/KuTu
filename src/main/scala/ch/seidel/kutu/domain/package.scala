@@ -11,9 +11,9 @@ import java.io.{File, FilenameFilter}
 import java.net.{URI, URLEncoder}
 import java.nio.file.{Files, LinkOption, Path, StandardOpenOption}
 import java.sql.{Date, Timestamp}
-import java.text.{ParseException, SimpleDateFormat}
 import java.time.*
-import java.time.format.DateTimeFormatter
+import java.time.format.{DateTimeFormatter, DateTimeFormatterBuilder, DateTimeParseException, ResolverStyle}
+import java.time.temporal.ChronoField
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import scala.concurrent.duration.Duration
@@ -123,37 +123,56 @@ package object domain {
     }
   }
 
-  val sdf = new SimpleDateFormat("dd.MM.yyyy")
-  val sdfShort = new SimpleDateFormat("dd.MM.yy")
-  val sdfExported = new SimpleDateFormat("yyyy-MM-dd")
-  val sdfYear = new SimpleDateFormat("yyyy")
+  private val germanDateFormatter = DateTimeFormatter.ofPattern("d.M.uuuu").withResolverStyle(ResolverStyle.STRICT)
+  private val shortGermanDateFormatter = new DateTimeFormatterBuilder()
+    .appendPattern("d.M.")
+    .appendValueReduced(ChronoField.YEAR, 2, 2, 2000)
+    .toFormatter()
+    .withResolverStyle(ResolverStyle.STRICT)
+  private val oneDigitGermanDateFormatter = new DateTimeFormatterBuilder()
+    .appendPattern("d.M.")
+    .appendValueReduced(ChronoField.YEAR, 1, 1, 2000)
+    .toFormatter()
+    .withResolverStyle(ResolverStyle.STRICT)
+  private val exportedDateParser = DateTimeFormatter.ofPattern("uuuu-M-d").withResolverStyle(ResolverStyle.STRICT)
+  private val exportedDateFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT)
+  val sdfYear = DateTimeFormatter.ofPattern("uuuu")
 
   def dateToExportedStr(date: Date): String = {
-    sdfExported.format(date)
+    exportedDateFormatter.format(date.toLocalDate)
+  }
+
+  private def parseLocalDate(value: String, formatter: DateTimeFormatter): Option[LocalDate] = {
+    try Some(LocalDate.parse(value, formatter))
+    catch { case _: DateTimeParseException => None }
+  }
+
+  private def parseIsoDateTime(value: String): Option[LocalDate] = {
+    val separator = Seq(value.indexOf('T'), value.indexOf(' ')).filter(_ > 0).minOption
+    separator.flatMap(idx => parseLocalDate(value.substring(0, idx), exportedDateParser))
+  }
+
+  private def parseEpochMillis(value: String): Option[LocalDate] = {
+    if value.isEmpty then {
+      Some(Instant.ofEpochMilli(0L).atZone(ZoneId.systemDefault()).toLocalDate)
+    } else {
+      try Some(Instant.ofEpochMilli(java.lang.Long.parseLong(value)).atZone(ZoneId.systemDefault()).toLocalDate)
+      catch { case _: Exception => None }
+    }
   }
 
   def str2SQLDate(date: String): Date = {
-    if date == null then null else try {
-      new java.sql.Date(sdf.parse(date).getTime)
-    }
-    catch {
-      case _: ParseException => try {
-        new java.sql.Date(sdfExported.parse(date).getTime)
-      }
-      catch {
-        case _: ParseException => try {
-          new java.sql.Date(sdfShort.parse(date).getTime)
-        } catch {
-          case _: Exception =>
-            val time = try {
-              str2Long(date)
-            } catch {
-              case _: NumberFormatException =>
-                sdf.parse(date.split("T")(0)).getTime
-            }
-            new java.sql.Date(time)
-        }
-      }
+    if date == null then null
+    else {
+      val value = date.trim
+      val localDate = parseLocalDate(value, exportedDateParser)
+        .orElse(parseLocalDate(value, germanDateFormatter))
+        .orElse(parseLocalDate(value, shortGermanDateFormatter))
+        .orElse(parseLocalDate(value, oneDigitGermanDateFormatter))
+        .orElse(parseIsoDateTime(value))
+        .orElse(parseEpochMillis(value))
+        .getOrElse(throw new IllegalArgumentException(s"Ungültiges Geburtsdatum: $date"))
+      new java.sql.Date(java.util.Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant).getTime)
     }
   }
 

@@ -633,7 +633,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
           new ExtensionFilter("Zip-Files", "*.zip"),
           new ExtensionFilter("All Files", "*.*")
         )
-        initialFileName.value = p.titel.replace(" ", "_") + "_" + sdfYear.format(p.datum) + ".zip"
+        initialFileName.value = p.titel.replace(" ", "_") + "_" + sdfYear.format(p.datum.toLocalDate) + ".zip"
       }
       val selectedFile = fileChooser.showSaveDialog(getStage)
       if selectedFile != null then {
