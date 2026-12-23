@@ -205,12 +205,13 @@ export class ClubregEditorPage implements OnInit, OnDestroy {
   }
 
   getSyncActions() {
-    if (this.regId() > 0) {
+    const reg = this.registration() as ClubRegistration | undefined;
+    if (this.regId() > 0 && reg?.id) {
       this.backendService.loadRegistrationSyncActions().pipe(
         take(1)
       ).subscribe(sa => {
         this.sSyncActions.set(sa
-        .filter(action => action.verein.id === (this.registration() as ClubRegistration).id)
+        .filter(action => action.verein?.id === reg.id)
         .map(action => action.caption));
       });
     }
@@ -230,6 +231,7 @@ export class ClubregEditorPage implements OnInit, OnDestroy {
           secret: '',
           verification: ''
         } as RegistrationResetPW);
+        this.getSyncActions();
       }
       const current = this.registration();
       if (!!current.mail && current.mail.length > 1) {
