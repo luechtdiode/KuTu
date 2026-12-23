@@ -78,7 +78,9 @@ class AthletIndexActor extends Actor with JsonSupport with KutuService {
       log.info("Athlet Index invalidated")
 
     case FindAthletLike(athlet) =>
-      sender() ! AthletLikeFound(athlet, findAthleteLike(index, exclusive = false)(athlet))
+      sender() ! AthletLikeFound(
+        athlet,
+        findAthleteLike(index, exclusive = false, exactVerein = athlet.verein.isDefined)(athlet))
     case SaveAthlet(athlet) => mcOfId(athlet.id) match {
       case None =>
         invalidateIndex()

@@ -14,6 +14,7 @@ import ch.seidel.kutu.domain.given_Conversion_LocalDate_Date
 import ch.seidel.kutu.domain.given_Conversion_Date_LocalDate
 
 import java.sql.Date
+import java.util.TimeZone
 
 class PackageSpec extends KuTuBaseSpec {
   "GeTuWettkampf" should {
@@ -227,6 +228,93 @@ class PackageSpec extends KuTuBaseSpec {
         AthletView(2, 0, "W", "Saner", "Waiata", Some(str2SQLDate("2007-10-20")), "", "", "", Some(
           Verein(1, "Verein", Some("Verband"))), true)), None, Some(MediaAdmin("1", "life-is-life.mp3", "mp3", 0, "", "", 0)))
       assert(ar.matchesAthlet().==(true))
+    }
+  }
+  "str2SQLDate" should {
+    "parse supported date formats" in {
+      assert(str2SQLDate("2010-05-05").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(str2SQLDate("2010-05-05T00:00:00.000Z").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(str2SQLDate("2010-05-05T22:00:00.000Z").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(str2SQLDate("05.05.2010").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(str2SQLDate("5.5.2010").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(str2SQLDate("05.05.10").toLocalDate == LocalDate.of(2010, 5, 5))
+      assert(dateToExportedStr(str2SQLDate("05.05.2010")) == "2010-05-05")
+      assert(str2SQLDate(null) == null)
+    }
+    "reject invalid dates" in {
+      intercept[IllegalArgumentException] { str2SQLDate("31.02.2010") }
+      intercept[IllegalArgumentException] { str2SQLDate("not-a-date") }
+    }
+    "parse consistently under concurrent access" in {
+      import scala.concurrent.{Await, ExecutionContext, Future}
+      import scala.concurrent.duration.*
+
+      given ExecutionContext = ExecutionContext.global
+      val cases = Seq(
+        "14.06.1946" -> LocalDate.of(1946, 6, 14),
+        "15.05.2010" -> LocalDate.of(2010, 5, 15),
+        "2010-05-05T00:00:00.000Z" -> LocalDate.of(2010, 5, 5),
+        "20.11.2008" -> LocalDate.of(2008, 11, 20),
+        "2007-10-20" -> LocalDate.of(2007, 10, 20)
+      )
+      val failures = Await.result(Future.traverse(1 to 2000) { i =>
+        val (input, expected) = cases(i % cases.size)
+        Future {
+          try {
+            val parsed = str2SQLDate(input).toLocalDate
+            if parsed == expected then None else Some(s"$input -> $parsed (expected $expected)")
+          } catch {
+            case e: Exception => Some(s"$input -> ${e.getMessage}")
+          }
+        }
+      }, 30.seconds).flatten
+      assert(failures.isEmpty, failures.take(10).mkString("; "))
+    }
+    "validate athlete registrations consistently under concurrent access" in {
+      import scala.concurrent.{Await, ExecutionContext, Future}
+      import scala.concurrent.duration.*
+
+      given ExecutionContext = ExecutionContext.global
+      val ar = AthletRegistration(0, 1, None, "W", "Meier", "Claudia", "2010-05-05T00:00:00.000Z", 1L, 1L, None, None, None)
+      val failures = Await.result(Future.traverse(1 to 1000) { _ =>
+        Future {
+          try {
+            val gebdat = ar.toAthlet.gebdat.map(_.toLocalDate)
+            if gebdat.contains(LocalDate.of(2010, 5, 5)) then None else Some(s"unexpected $gebdat")
+          } catch {
+            case e: Exception => Some(e.getMessage)
+          }
+        }
+      }, 30.seconds).flatten
+      assert(failures.isEmpty, failures.take(10).mkString("; "))
+    }
+    "preserve the calendar date across server time zones" in {
+      val originalZone = TimeZone.getDefault
+      try {
+        Seq("UTC", "Europe/Zurich", "America/New_York").foreach { zone =>
+          TimeZone.setDefault(TimeZone.getTimeZone(zone))
+          Seq(LocalDate.of(2010, 5, 5), LocalDate.of(2010, 1, 15)).foreach { expected =>
+            val exported = dateToExportedStr(expected)
+            val german = s"${expected.getDayOfMonth}.${expected.getMonthValue}.${expected.getYear}"
+            val shortGerman = s"${expected.getDayOfMonth}.${expected.getMonthValue}.${expected.getYear.toString.substring(2)}"
+            val iso = s"${exported}T00:00:00.000Z"
+            val fromStr = str2SQLDate(german)
+            val fromShort = str2SQLDate(shortGerman)
+            val fromIso = str2SQLDate(iso)
+            val fromLd = ld2SQLDate(expected)
+            assert(fromStr.toLocalDate == expected, s"$zone: $german -> ${fromStr.toLocalDate}")
+            assert(fromShort.toLocalDate == expected, s"$zone: $shortGerman -> ${fromShort.toLocalDate}")
+            assert(fromIso.toLocalDate == expected, s"$zone: $iso -> ${fromIso.toLocalDate}")
+            assert(fromLd.toLocalDate == expected, s"$zone: ld2SQLDate -> ${fromLd.toLocalDate}")
+            assert(fromLd.getTime == fromStr.getTime, s"$zone: epoch millis differ")
+            assert(dateToExportedStr(fromStr) == exported, s"$zone: dateToExportedStr -> ${dateToExportedStr(fromStr)}")
+            val ar = AthletRegistration(0, 1, None, "W", "Meier", "Claudia", iso, 1L, 1L, None, None, None)
+            assert(ar.toAthlet.gebdat.map(_.toLocalDate).contains(expected), s"$zone: toAthlet")
+          }
+        }
+      } finally {
+        TimeZone.setDefault(originalZone)
+      }
     }
   }
   "TeamAggreateFun avg" in {

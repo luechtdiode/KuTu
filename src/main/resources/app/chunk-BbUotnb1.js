@@ -1,1 +1,0 @@
-import{C,Zi as C$1}from"./main-NT6S3H2U.js";var o=class extends C{show(i){return C$1(this,null,function*(){})}hide(i){return C$1(this,null,function*(){})}};export{o as SplashScreenWeb};

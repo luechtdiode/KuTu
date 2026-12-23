@@ -38,7 +38,7 @@ export function toDateString(datestr: string): string {
   } else {
     date = new Date(Date.parse(datestr));
   }
-  const d = (`${date.getFullYear().toString()}-${('0' + (date.getMonth() + 1)).slice(-2)}-${('0' + (date.getDate())).slice(-2)}`);
+  const d = (`${date.getUTCFullYear().toString()}-${('0' + (date.getUTCMonth() + 1)).slice(-2)}-${('0' + (date.getUTCDate())).slice(-2)}`);
   return d;
 }
 
