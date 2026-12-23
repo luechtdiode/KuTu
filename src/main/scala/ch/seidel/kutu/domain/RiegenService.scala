@@ -302,7 +302,7 @@ trait RiegenService extends DBService with RiegenResultMapper {
              from riege r
              where wettkampf_id=$wettkampfId
              union
-             select distinct w.wettkampf_id, w.riege, '' as durchgang, 0 as start, 0 as kind
+             select distinct w.wettkampf_id, w.riege, '' as durchgang, cast(null as bigint) as start, 0 as kind
              from wertung w
              where w.wettkampf_id=$wettkampfId and w.riege is not null
                and not exists (select 1 from riege r2 where r2.name = w.riege and r2.wettkampf_id = w.wettkampf_id)

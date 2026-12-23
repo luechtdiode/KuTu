@@ -605,7 +605,7 @@ object ResourceExchanger extends KutuService with RiegenBuilder {
           },
           r = fields(riegenHeader("r")),
           durchgang = if fields(riegenHeader("durchgang")).nonEmpty then Some(fields(riegenHeader("durchgang"))) else None,
-          start = if fields(riegenHeader("start")).nonEmpty then Some(fields(riegenHeader("start"))) else None,
+          start = if fields(riegenHeader("start")).nonEmpty && fields(riegenHeader("start")) != "0" then Some(fields(riegenHeader("start"))) else None,
           kind = getValue(riegenHeader, fields, "kind", "0")
         )
         riege
