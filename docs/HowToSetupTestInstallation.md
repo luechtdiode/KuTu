@@ -25,7 +25,7 @@ Copy & Paste folgendes Script im Terminal, ev. mit `sudo` notwendig:
 ```
 rm -rf ~/Applications/Test-KutuApp.app
 
-cp -r /Applications/TurnerWettkampf-App-v2r3.app/ ~/Applications/Test-KutuApp.app
+cp -r /Applications/TurnerWettkampf-App-v2r4.app/ ~/Applications/Test-KutuApp.app
 
 echo 'app {
   majorversion = "latest-testversion"
@@ -56,14 +56,14 @@ function set-shortcut {
     }
 
 
-$rmjob = Start-Job -ScriptBlock { rm $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3 -Recurse }
+$rmjob = Start-Job -ScriptBlock { rm $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r4 -Recurse }
 Wait-Job $rmjob
 Receive-Job $rmjob
-$cpjob = Start-Job -ScriptBlock { cp $Env:LOCALAPPDATA\TurnerWettkampf-App-v2r3 $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3 -Recurse }
+$cpjob = Start-Job -ScriptBlock { cp $Env:LOCALAPPDATA\TurnerWettkampf-App-v2r4 $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r4 -Recurse }
 Wait-Job $cpjob
 Receive-Job $cpjob
 
-Set-Content $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3\app\kutuapp.conf -Value 'app {
+Set-Content $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r4\app\kutuapp.conf -Value 'app {
   majorversion = "latest-testversion"
   remote {
     schema = "https"
@@ -72,20 +72,20 @@ Set-Content $Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3\app\kutuapp.conf -Va
 }'
 
 $DesktopPath = [Environment]::GetFolderPath("Desktop")
-set-shortcut "$DesktopPath\Test-TurnerWettkampf-App-v2r3.lnk" "$Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3\TurnerWettkampf-App-v2r3.exe"
+set-shortcut "$DesktopPath\Test-TurnerWettkampf-App-v2r4.lnk" "$Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r4\TurnerWettkampf-App-v2r4.exe"
 ```
 Dann starten via Desktop-Verknüpfung oder via PowerShell mit
 ```
-$Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r3\TurnerWettkampf-App-v2r3.exe
+$Env:LOCALAPPDATA\Test-TurnerWettkampf-App-v2r4\TurnerWettkampf-App-v2r4.exe
 ```
 
 Linux (Terminal):
 -----------------
 
 ```
-rm -rf ./TurnerWettkampf-App-v2r3
+rm -rf ./TurnerWettkampf-App-v2r4
 
-cp -r /opt/TurnerWettkampf-App-v2r3 ./
+cp -r /opt/TurnerWettkampf-App-v2r4 ./
 
 echo 'app {
   majorversion = "latest-testversion"
@@ -93,11 +93,11 @@ echo 'app {
     schema = "https"
     hostname = "test-kutuapp.sharevic.net"
   }
-}' > TurnerWettkampf-App-v2r3/app/kutuapp.conf
+}' > TurnerWettkampf-App-v2r4/app/kutuapp.conf
 ```
 
 Dann starten mit:
-```~/TurnerWettkampf-App-v2r3/TurnerWettkampf-App-v2r3```
+```~/TurnerWettkampf-App-v2r4/TurnerWettkampf-App-v2r4```
 
 
 Verifikation, dass die Testversion korrekt funktioniert:
