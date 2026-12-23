@@ -83,10 +83,7 @@ package object domain {
   }
 
   def ld2SQLDate(ld: LocalDate): java.sql.Date = {
-    if ld == null then null else {
-      val inst = ld.atStartOfDay(ZoneId.of("UTC"))
-      new java.sql.Date(java.util.Date.from(inst.toInstant).getTime)
-    }
+    if ld == null then null else java.sql.Date.valueOf(ld)
   }
 
   def sqlDate2ld(sd: java.sql.Date): LocalDate = {
@@ -172,7 +169,7 @@ package object domain {
         .orElse(parseIsoDateTime(value))
         .orElse(parseEpochMillis(value))
         .getOrElse(throw new IllegalArgumentException(s"Ungültiges Geburtsdatum: $date"))
-      new java.sql.Date(java.util.Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant).getTime)
+      java.sql.Date.valueOf(localDate)
     }
   }
 

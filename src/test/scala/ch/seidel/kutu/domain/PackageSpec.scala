@@ -14,6 +14,7 @@ import ch.seidel.kutu.domain.given_Conversion_LocalDate_Date
 import ch.seidel.kutu.domain.given_Conversion_Date_LocalDate
 
 import java.sql.Date
+import java.util.TimeZone
 
 class PackageSpec extends KuTuBaseSpec {
   "GeTuWettkampf" should {
@@ -286,6 +287,34 @@ class PackageSpec extends KuTuBaseSpec {
         }
       }, 30.seconds).flatten
       assert(failures.isEmpty, failures.take(10).mkString("; "))
+    }
+    "preserve the calendar date across server time zones" in {
+      val originalZone = TimeZone.getDefault
+      try {
+        Seq("UTC", "Europe/Zurich", "America/New_York").foreach { zone =>
+          TimeZone.setDefault(TimeZone.getTimeZone(zone))
+          Seq(LocalDate.of(2010, 5, 5), LocalDate.of(2010, 1, 15)).foreach { expected =>
+            val exported = dateToExportedStr(expected)
+            val german = s"${expected.getDayOfMonth}.${expected.getMonthValue}.${expected.getYear}"
+            val shortGerman = s"${expected.getDayOfMonth}.${expected.getMonthValue}.${expected.getYear.toString.substring(2)}"
+            val iso = s"${exported}T00:00:00.000Z"
+            val fromStr = str2SQLDate(german)
+            val fromShort = str2SQLDate(shortGerman)
+            val fromIso = str2SQLDate(iso)
+            val fromLd = ld2SQLDate(expected)
+            assert(fromStr.toLocalDate == expected, s"$zone: $german -> ${fromStr.toLocalDate}")
+            assert(fromShort.toLocalDate == expected, s"$zone: $shortGerman -> ${fromShort.toLocalDate}")
+            assert(fromIso.toLocalDate == expected, s"$zone: $iso -> ${fromIso.toLocalDate}")
+            assert(fromLd.toLocalDate == expected, s"$zone: ld2SQLDate -> ${fromLd.toLocalDate}")
+            assert(fromLd.getTime == fromStr.getTime, s"$zone: epoch millis differ")
+            assert(dateToExportedStr(fromStr) == exported, s"$zone: dateToExportedStr -> ${dateToExportedStr(fromStr)}")
+            val ar = AthletRegistration(0, 1, None, "W", "Meier", "Claudia", iso, 1L, 1L, None, None, None)
+            assert(ar.toAthlet.gebdat.map(_.toLocalDate).contains(expected), s"$zone: toAthlet")
+          }
+        }
+      } finally {
+        TimeZone.setDefault(originalZone)
+      }
     }
   }
   "TeamAggreateFun avg" in {
