@@ -1,1 +1,0 @@
-import{ui as n$1}from"./main-NT6S3H2U.js";var n=()=>{if(n$1!==void 0)return n$1.Capacitor};export{n as t};
