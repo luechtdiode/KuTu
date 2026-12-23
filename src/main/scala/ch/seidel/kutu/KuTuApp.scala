@@ -127,6 +127,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
     } catch {
       case NonFatal(e) =>
         logger.error("Unerwarteter Fehler", e)
+        PageDisplayer.showErrorDialog("Aktion ausführen")(e)
         throw e
     }
     finally {
@@ -613,7 +614,7 @@ object KuTuApp extends JFXApp3 with KutuService with JsonSupport with JwtSupport
               }
             }
             catch {
-              case e: IllegalArgumentException =>
+              case NonFatal(e) =>
                 PageDisplayer.showErrorDialog(caption)(e)
             }
           }

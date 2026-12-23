@@ -953,7 +953,8 @@ package object domain {
             val oldDir = new File(new java.io.File(homedir + "/" + encodeFileName(p.easyprint)).toURI)
             if !targetDir.exists() then {
               if oldDir.exists() && !oldDir.equals(targetDir) then {
-                oldDir.renameTo(targetDir)
+                if !oldDir.renameTo(targetDir) then
+                  throw new java.io.IOException(s"Verzeichnis konnte nicht umbenannt werden: ${oldDir.getPath} -> ${targetDir.getPath}")
                 Files.deleteIfExists(oldDir.toPath)
               } else {
                 targetDir.mkdirs()
