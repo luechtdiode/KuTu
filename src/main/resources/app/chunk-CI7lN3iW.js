@@ -1,0 +1,1 @@
+import{ci as n$1}from"./main-K3MYU2OT.js";var n=()=>{if(n$1!==void 0)return n$1.Capacitor};export{n as t};
