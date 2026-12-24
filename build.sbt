@@ -6,7 +6,7 @@ import scala.collection.immutable.Seq
 
 ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / organization := "ch.seidel"
-ThisBuild / version := "2.4.3"
+ThisBuild / version := "2.4.4"
 
 // logLevel := Level.Error
 
