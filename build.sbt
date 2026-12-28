@@ -123,7 +123,7 @@ libraryDependencies ++= Seq(
 
   // Pekko persistence & Kryo
   "org.apache.pekko" %% "pekko-persistence" % pekkoV,
-  "io.altoo" %% "pekko-kryo-serialization" % "1.5.2",
+  "io.altoo" %% "pekko-kryo-serialization" % "1.6.0",
 
   // Pekko SLF4J logging
   "org.apache.pekko" %% "pekko-slf4j" % pekkoV,
