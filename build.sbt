@@ -150,9 +150,37 @@ libraryDependencies ++= {
 // Exclude the 2.13 suffixed parser-combinators globally to avoid mixed-resolution during Scala 3 builds
 excludeDependencies += ExclusionRule(organization = "org.scala-lang.modules", name = "scala-parser-combinators_2.13")
 
+// tabula 1.0.5 (latest) pulls EOL BouncyCastle jdk15on 1.69 (replaced by jdk18on below) and slf4j-simple 1.7 (logback is the SLF4J 2 binding).
+// ini4j 0.5.4 via proxy-vole 1.0.5 (latest) has no patched release (CVE-2022-41404) and is not used via Config proxy strategies.
+excludeDependencies ++= Seq(
+  ExclusionRule(organization = "org.bouncycastle", name = "bcmail-jdk15on"),
+  ExclusionRule(organization = "org.bouncycastle", name = "bcpkix-jdk15on"),
+  ExclusionRule(organization = "org.bouncycastle", name = "bcprov-jdk15on"),
+  ExclusionRule(organization = "org.bouncycastle", name = "bcutil-jdk15on"),
+  ExclusionRule(organization = "org.slf4j", name = "slf4j-simple"),
+  ExclusionRule(organization = "org.ini4j", name = "ini4j")
+)
+
+libraryDependencies ++= Seq(
+  "org.bouncycastle" % "bcmail-jdk18on" % "1.87",
+  "org.bouncycastle" % "bcpkix-jdk18on" % "1.87",
+  "org.bouncycastle" % "bcprov-jdk18on" % "1.87",
+  "org.bouncycastle" % "bcutil-jdk18on" % "1.87"
+)
+
 // Force consistent versions for both suffixed artifacts
 dependencyOverrides += "org.scala-lang.modules" % "scala-parser-combinators_3" % "2.5.0"
 //dependencyOverrides += "org.scala-lang.modules" % "scala-parser-combinators_2.13" % "2.5.0"
+
+// Security version pins (tabula 1.0.5 and leveldb 0.12 are already latest; Jackson pins also cover scala-doc-tool)
+dependencyOverrides ++= Seq(
+  "com.google.code.gson" % "gson" % "2.15.0",                // CVE-2022-25647
+  "com.google.guava" % "guava" % "33.8.0-jre",               // CVE-2026-102554, CVE-2023-2976, CVE-2018-10237, CVE-2020-8908
+  "com.fasterxml.jackson.core" % "jackson-core" % "2.23.1",
+  "com.fasterxml.jackson.core" % "jackson-databind" % "2.23.1",
+  "tools.jackson.core" % "jackson-core" % "3.2.3",           // GHSA-7hhh-6rmp-j9qf
+  "tools.jackson.core" % "jackson-databind" % "3.2.3"        // GHSA-cxp5-3px4-pw24, GHSA-wv8q-qhhj-9h54
+)
 
 // Add JavaFX platform-specific artifacts (classifier based on OS)
 libraryDependencies ++= Seq(

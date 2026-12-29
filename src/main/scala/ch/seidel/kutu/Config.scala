@@ -4,6 +4,7 @@ import ch.seidel.commons.IOUtils.withResources
 import ch.seidel.jwt.JwtHeader
 import ch.seidel.kutu.http.KuTuSSLContext
 import com.github.markusbernhardt.proxy.ProxySearch
+import com.github.markusbernhardt.proxy.ProxySearch.Strategy
 import com.typesafe.config.ConfigFactory
 import org.slf4j.LoggerFactory
 
@@ -190,11 +191,17 @@ object Config extends KuTuSSLContext {
     }
   }
 
-  // Use the static factory method getDefaultProxySearch to create a proxy search instance
-  // configured with the default proxy search strategies for the current environment.
-  private val proxySearch: ProxySearch = ProxySearch.getDefaultProxySearch
+  // Proxy search via Java properties, OS proxy and environment variables (proxy-vole's headless defaults).
+  // Omits BROWSER/FIREFOX strategies so FirefoxSettingParser never touches org.ini4j (CVE-2022-41404).
+  private val proxySearch: ProxySearch = {
+    val search = new ProxySearch()
+    search.addStrategy(Strategy.JAVA)
+    search.addStrategy(Strategy.OS_DEFAULT)
+    search.addStrategy(Strategy.ENV_VAR)
+    search
+  }
   private val proxySelector: ProxySelector = proxySearch.getProxySelector
-  ProxySelector.setDefault(proxySelector)
+  if proxySelector != null then ProxySelector.setDefault(proxySelector)
 
   //  private val proxy = Proxy.NO_PROXY
 
