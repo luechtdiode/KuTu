@@ -4,11 +4,12 @@ import ch.seidel.commons.IOUtils.withResources
 import ch.seidel.jwt.JwtHeader
 import ch.seidel.kutu.http.KuTuSSLContext
 import com.github.markusbernhardt.proxy.ProxySearch
+import com.github.markusbernhardt.proxy.ProxySearch.Strategy
 import com.typesafe.config.ConfigFactory
 import org.slf4j.LoggerFactory
 
 import java.io.File
-import java.net.{Proxy, ProxySelector, URI}
+import java.net.{InetSocketAddress, Proxy, ProxySelector, URI}
 import java.nio.file.{Files, LinkOption, StandardOpenOption}
 import java.security.{NoSuchAlgorithmException, SecureRandom}
 import java.util.Collections.emptyList
@@ -190,11 +191,17 @@ object Config extends KuTuSSLContext {
     }
   }
 
-  // Use the static factory method getDefaultProxySearch to create a proxy search instance
-  // configured with the default proxy search strategies for the current environment.
-  private val proxySearch: ProxySearch = ProxySearch.getDefaultProxySearch
+  // Proxy search via Java properties, OS proxy and environment variables (proxy-vole's headless defaults).
+  // Omits BROWSER/FIREFOX strategies so FirefoxSettingParser never touches org.ini4j (CVE-2022-41404).
+  private val proxySearch: ProxySearch = {
+    val search = new ProxySearch()
+    search.addStrategy(Strategy.JAVA)
+    search.addStrategy(Strategy.OS_DEFAULT)
+    search.addStrategy(Strategy.ENV_VAR)
+    search
+  }
   private val proxySelector: ProxySelector = proxySearch.getProxySelector
-  ProxySelector.setDefault(proxySelector)
+  if proxySelector != null then ProxySelector.setDefault(proxySelector)
 
   //  private val proxy = Proxy.NO_PROXY
 
@@ -207,16 +214,19 @@ object Config extends KuTuSSLContext {
 
   // Find first proxy for HTTP/S. Any DIRECT proxy in the list returned is only second choice
   val autoconfigProxy: (Option[String], Some[String]) = proxies.filter(p => p.`type` match {
-    case Proxy.Type.HTTP => true
-    case _ => false
-  })
-    .map { p => p.address.toString.split(":") }
-    .map(a => (a(0), a(a.length - 1))).headOption match {
-    case Some((proxyConfigIp, proxyConfigPort)) =>
-      println((proxyConfigIp, proxyConfigPort))
-      (Some(proxyConfigIp), Some(proxyConfigPort))
-    case _ => (None, Some("3128"))
-  }
+      case Proxy.Type.HTTP => true
+      case _ => false
+    }).map(p => p.address match {
+      case ia: InetSocketAddress => Some((ia.getHostString, ia.getPort.toString))
+      case _ => None
+    }).filter(_.isDefined)
+    .map(_.get)
+    .headOption match {
+      case Some((proxyConfigIp, proxyConfigPort)) =>
+        println((proxyConfigIp, proxyConfigPort))
+        (Some(proxyConfigIp), Some(proxyConfigPort))
+      case _ => (None, Some("3128"))
+    }
 
   lazy val httpInterface: String = if config.hasPath("http.interface") then config.getString("http.interface") else "0.0.0.0"
   lazy val httpPort: Int = if config.hasPath("http.port") then config.getInt("http.port") else 5757

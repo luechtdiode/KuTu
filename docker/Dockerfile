@@ -1,7 +1,8 @@
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:25-jre-alpine-3.24
 
-RUN apk update upgrade
-RUN apk add leveldb
+RUN apk update --no-cache && \
+    apk upgrade --no-cache && \
+    apk add --no-cache leveldb
 
 # Create kutu user and group
 RUN echo "kutu:x:1497:1495:user for kutu:/home:/bin/false" >> /etc/passwd
